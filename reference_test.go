@@ -129,3 +129,22 @@ func TestHRefString(t *testing.T) {
 		t.Errorf("wants %v, got %v", "/app/%v", href.String())
 	}
 }
+
+func TestReferenceResolveInvalidTarget(t *testing.T) {
+	for _, tt := range []struct {
+		ref, want string
+	}{
+		{"#/missing", "can't find 'missing' field in #/missing"},
+		{"#/links", "reference does not point to a schema: #/links"},
+		{"#/items", "reference does not point to a schema: #/items"},
+	} {
+		t.Run(tt.ref, func(t *testing.T) {
+			defer func() {
+				if got := recover(); got != tt.want {
+					t.Errorf("got %v, want %q", got, tt.want)
+				}
+			}()
+			Reference(tt.ref).Resolve(&Schema{})
+		})
+	}
+}
