@@ -39,7 +39,6 @@ func (rf Reference) Resolve(r *Schema) *Schema {
 		case reflect.Struct:
 			var f reflect.Value
 			for i := 0; i < v.NumField(); i++ {
-				f = v.Field(i)
 				ft := v.Type().Field(i)
 				tag := ft.Tag.Get("json")
 				if tag == "-" {
@@ -50,6 +49,7 @@ func (rf Reference) Resolve(r *Schema) *Schema {
 					name = ft.Name
 				}
 				if name == t {
+					f = v.Field(i)
 					break
 				}
 			}
@@ -67,7 +67,11 @@ func (rf Reference) Resolve(r *Schema) *Schema {
 			panic(fmt.Sprintf("can't follow pointer : %s", rf))
 		}
 	}
-	return node.(*Schema)
+	schema, ok := node.(*Schema)
+	if !ok || schema == nil {
+		panic(fmt.Sprintf("reference does not point to a schema: %s", rf))
+	}
+	return schema
 }
 
 func encode(t string) (encoded string) {
